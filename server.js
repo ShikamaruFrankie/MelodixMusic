@@ -6,6 +6,11 @@ import 'dotenv/config';
 import mongoose from 'mongoose';
 import { Redis } from '@upstash/redis';
 import { OAuth2Client } from 'google-auth-library';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 app.use(cors());
@@ -162,7 +167,14 @@ app.delete('/api/playlists/:id', verifyGoogleToken, async (req, res) => {
   }
 });
 
-const PORT = 3001;
+// Serve static React files in production
+app.use(express.static(path.join(__dirname, 'dist')));
+
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+});
+
+const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
   console.log(`Server listening on port ${PORT}`);
 });
