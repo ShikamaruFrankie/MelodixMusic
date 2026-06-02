@@ -119,10 +119,22 @@ function App() {
     setIsSearching(true);
     setError('');
     try {
-      // Instead of 12 parallel requests which choke the free Render CPU,
-      // we do 1 single search for trending music.
-      const results = await searchSongs("Global Top 50 popular songs official audio");
-      setSearchResults(results);
+      const artists = [
+        "Kygo", "Avicii", "The Weeknd", "Dua Lipa", "Drake", "Taylor Swift", 
+        "Ed Sheeran", "Ariana Grande", "Post Malone", "Billie Eilish", 
+        "Imagine Dragons", "Coldplay", "Maroon 5", "Calvin Harris", 
+        "David Guetta", "Martin Garrix", "Justin Bieber", "Bruno Mars", 
+        "Rihanna", "Katy Perry", "Eminem", "Shawn Mendes", "Charlie Puth",
+        "Adele", "Sia", "Zedd", "Marshmello", "The Chainsmokers"
+      ];
+      const shuffled = artists.sort(() => 0.5 - Math.random());
+      const selectedArtists = shuffled.slice(0, 12);
+
+      const promises = selectedArtists.map(artist => searchSongs(`${artist} official audio`));
+      const resultsArray = await Promise.all(promises);
+      
+      const recommendedSongs = resultsArray.map(results => results[0]).filter(Boolean);
+      setSearchResults(recommendedSongs);
     } catch (err) {
       setError('Failed to fetch recommendations.');
       setSearchResults([]);
